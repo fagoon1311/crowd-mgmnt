@@ -1,3 +1,6 @@
+"use client";
+
+import { useEntries } from "@/hooks/use-entries";
 import { Card } from "../ui/card";
 import {
   Table,
@@ -9,135 +12,152 @@ import {
 } from "../ui/table";
 import { AvatarFallback, Avatar } from "../ui/avatar";
 
-interface Visitor {
-  id: number;
-  name: string;
-  gender: "Male" | "Female";
-  entryTime: string;
-  exitTime: string;
-  dwellTime: string;
+interface EntriesTableProps {
+  pageNumber: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
 }
 
-const visitors: Visitor[] = [
-  {
-    id: 1,
-    name: "Rahul Sharma",
-    gender: "Male",
-    entryTime: "09:15 AM",
-    exitTime: "10:42 AM",
-    dwellTime: "1h 27m",
-  },
-  {
-    id: 2,
-    name: "Priya Verma",
-    gender: "Female",
-    entryTime: "09:32 AM",
-    exitTime: "11:05 AM",
-    dwellTime: "1h 33m",
-  },
-  {
-    id: 3,
-    name: "Amit Kumar",
-    gender: "Male",
-    entryTime: "10:05 AM",
-    exitTime: "12:20 PM",
-    dwellTime: "2h 15m",
-  },
-  {
-    id: 4,
-    name: "Neha Singh",
-    gender: "Female",
-    entryTime: "10:18 AM",
-    exitTime: "11:45 AM",
-    dwellTime: "1h 27m",
-  },
-  {
-    id: 5,
-    name: "Arjun Mehta",
-    gender: "Male",
-    entryTime: "11:10 AM",
-    exitTime: "01:30 PM",
-    dwellTime: "2h 20m",
-  },
-  {
-    id: 6,
-    name: "Ananya Gupta",
-    gender: "Female",
-    entryTime: "11:35 AM",
-    exitTime: "01:15 PM",
-    dwellTime: "1h 40m",
-  },
-  {
-    id: 7,
-    name: "Vikram Patel",
-    gender: "Male",
-    entryTime: "12:05 PM",
-    exitTime: "02:10 PM",
-    dwellTime: "2h 05m",
-  },
-  {
-    id: 8,
-    name: "Sneha Kapoor",
-    gender: "Female",
-    entryTime: "12:30 PM",
-    exitTime: "02:00 PM",
-    dwellTime: "1h 30m",
-  },
-];
+export default function EntriesTable({
+  pageNumber,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+}: EntriesTableProps) {
+  const { data, isLoading, isError } = useEntries({
+    pageNumber,
+    pageSize,
+  });
 
-export default function EntriesTable() {
+  if (isLoading) {
+    return (
+      <Card className="p-6 text-center text-sm text-muted-foreground">
+        Loading entries...
+      </Card>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Card className="p-6 text-center text-sm text-red-500">
+        Failed to load entries. Please try again.
+      </Card>
+    );
+  }
+
+  if (!data?.records.length) {
+    return (
+      <Card className="p-6 text-center text-sm text-muted-foreground">
+        No entries found for the selected date.
+      </Card>
+    );
+  }
+
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow className="bg-[#F8FAFA] hover:bg-[#F8FAFA]">
             <TableHead className="h-12 pl-6">Visitor Name</TableHead>
-            <TableHead>Gender</TableHead>
+            <TableHead>Zone</TableHead>
             <TableHead>Entry Time</TableHead>
             <TableHead>Exit Time</TableHead>
-            <TableHead className="pr-6">Dwell Time</TableHead>
+            <TableHead>Dwell Time</TableHead>
+            <TableHead className="pr-6">Severity</TableHead>
           </TableRow>
         </TableHeader>
+
         <TableBody>
-          {visitors.map((visitor) => {
-            const initals = visitor.name
+          {data.records.map((visitor: any) => {
+            const initials = visitor.personName
               .split(" ")
-              .map((part) => part[0])
+              .map((part: any) => part[0])
               .join("");
+
             return (
-              <TableRow key={visitor.id} className="h-17">
+              <TableRow key={visitor.personId} className="h-17">
                 <TableCell className="pl-6">
                   <div className="flex items-center gap-3">
                     <Avatar className="h-9 w-9">
                       <AvatarFallback className="bg-[#E8F1EF] text-xs font-semibold text-[#075D58]">
-                        {initals}
+                        {initials}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="font-medium text-[$202124]">
-                      {visitor.name}
+
+                    <span className="font-medium text-[#202124]">
+                      {visitor.personName}
                     </span>
                   </div>
                 </TableCell>
+
                 <TableCell className="text-sm text-[#555]">
-                  {visitor.gender}
+                  {visitor.zoneName}
                 </TableCell>
 
                 <TableCell className="text-sm text-[#555]">
-                  {visitor.entryTime}
+                  {visitor.entryLocal}
                 </TableCell>
 
                 <TableCell className="text-sm text-[#555]">
-                  {visitor.exitTime}
+                  {visitor.exitLocal || "--"}
                 </TableCell>
 
-                <TableCell className="pr-6 text-sm font-medium text-[#202124]">
-                  {visitor.dwellTime}
+                <TableCell className="text-sm font-medium text-[#202124]">
+                  {visitor.dwellMinutes} min
+                </TableCell>
+
+                <TableCell className="pr-6 text-sm text-[#555]">
+                  {visitor.severity}
                 </TableCell>
               </TableRow>
             );
           })}
         </TableBody>
       </Table>
+      <div className="flex flex-col gap-4 border-t px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="text-sm text-muted-foreground">
+          Showing{" "}
+          {data.totalRecords === 0 ? 0 : (pageNumber - 1) * pageSize + 1}
+          {" - "}
+          {Math.min(pageNumber * pageSize, data.totalRecords)}
+          {" of "}
+          {data.totalRecords} records
+        </div>
+
+        <div className="flex items-center gap-3">
+          <select
+            value={pageSize}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            className="h-9 rounded-md border bg-white px-3 text-sm"
+          >
+            <option value={10}>10 / page</option>
+            <option value={25}>25 / page</option>
+            <option value={50}>50 / page</option>
+            <option value={100}>100 / page</option>
+          </select>
+
+          <button
+            disabled={pageNumber <= 1}
+            onClick={() => onPageChange(pageNumber - 1)}
+            className="rounded-md border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Previous
+          </button>
+
+          <span className="text-sm font-medium">
+            {pageNumber} / {data.totalPages}
+          </span>
+
+          <button
+            disabled={pageNumber >= data.totalPages}
+            onClick={() => onPageChange(pageNumber + 1)}
+            className="rounded-md border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+      </div>
     </Card>
   );
 }

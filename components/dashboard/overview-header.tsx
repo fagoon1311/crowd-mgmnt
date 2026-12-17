@@ -5,11 +5,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Button } from "../ui/button";
 import { CalendarDays, ChevronDown } from "lucide-react";
 import { Calendar } from "../ui/calendar";
+import { useOverviewDate } from "@/providers/overview-date-provider";
 
 export default function OverviewHeader() {
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(
-    new Date(),
-  );
+  const { selectedDate, setSelectedDate } = useOverviewDate();
 
   const isToday = selectedDate?.toDateString() === new Date().toDateString();
   const dataLabel = isToday
@@ -39,17 +38,19 @@ export default function OverviewHeader() {
               <CalendarDays className="h-4 w-4 text-[#075D58]" />
               {dataLabel}
             </span>
-            <ChevronDown className="h-4 w-4 text-muted-foreground"/>
+            <ChevronDown className="h-4 w-4 text-muted-foreground" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="end">
-            <Calendar 
-                mode="single"
-                selected={selectedDate}
-                onSelect={setSelectedDate}
-                disabled={{after: new Date()}}
-                autoFocus
-            />
+          <Calendar
+            mode="single"
+            selected={selectedDate}
+            onSelect={(date) => {
+              if (date) setSelectedDate(date);
+            }}
+            disabled={{ after: new Date() }}
+            autoFocus
+          />
         </PopoverContent>
       </Popover>
     </div>

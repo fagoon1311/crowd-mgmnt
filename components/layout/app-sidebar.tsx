@@ -2,7 +2,8 @@
 
 import { LayoutDashboard, LogOut, Users } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { removeToken } from "@/lib/auth";
 
 const navigation = [
   {
@@ -19,6 +20,11 @@ const navigation = [
 
 export default function AppSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const handleLogout = () => {
+    removeToken();
+    router.replace("/login");
+  };
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col bg-[#172D2D] text-white md:flex">
       <div className="flex h-20 items-center border-b border-white/10 px-6">
@@ -48,12 +54,14 @@ export default function AppSidebar() {
           );
         })}
       </nav>
-      <div className = "border-t border-white/10 p-3">
-      <Link href="/login" className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-white/65 transition-colors hover:bg-white/10 hover:text-white">
-      <LogOut className="h-5 w-5" />
-      <span>Logout</span>
-      </Link>
-
+      <div className="border-t border-white/10 p-3">
+        <button
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm text-white/80 transition hover:bg-white/10 hover:text-white"
+        >
+          <LogOut className="h-5 w-5" />
+          <span>Logout</span>
+        </button>
       </div>
     </aside>
   );
