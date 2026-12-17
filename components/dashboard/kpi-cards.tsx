@@ -38,7 +38,7 @@ export default function KPICards() {
   const kpiData: KPI[] = [
     {
       title: "Live Occupancy",
-      value: liveOccupancy?.toLocaleString("en-IN") ?? "--",
+      value: liveOccupancy?.siteOccupancy?.toLocaleString("en-IN") ?? "--",
       description: "People currently inside selected site",
       icon: Users,
     },
